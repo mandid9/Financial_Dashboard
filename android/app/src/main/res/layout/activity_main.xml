@@ -23,7 +23,7 @@
             android:layout_height="4dp"
             android:indeterminate="false"
             android:max="100"
-            android:progressDrawable="@color/primary"
+            android:progressDrawable="@drawable/progress_bar_horizontal"
             android:visibility="gone" />
 
     </FrameLayout>

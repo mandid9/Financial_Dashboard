@@ -3,6 +3,7 @@ import { NextResponse } from 'next/server';
 import crypto from 'node:crypto';
 import { supabase } from '@/lib/supabase';
 import { getAuthenticatedUser, unauthorizedResponse } from '@/lib/auth';
+import { getCairoDateParts, getCairoMidnightUtc } from '@/lib/cairoTime';
 
 export async function GET(req) {
   const user = await getAuthenticatedUser(req);
@@ -18,12 +19,13 @@ export async function GET(req) {
     const historyFilter = ['all', 'all_time', 'today', 'week', 'month'].includes(requestedHistoryFilter) ? requestedHistoryFilter : 'all';
     const historySearch = (searchParams.get('historySearch') || '').trim().toLowerCase();
     const now = new Date();
+    const cairoNow = getCairoDateParts(now);
     const cycleStartDay = 20;
 
-    // 1. Calculate Base Cycle (Offset = 0)
-    let baseMonth = now.getMonth();
-    let baseYear = now.getFullYear();
-    if (now.getDate() < cycleStartDay) {
+    // 1. Calculate Base Cycle (Offset = 0) in Africa/Cairo time
+    let baseMonth = cairoNow.month;
+    let baseYear = cairoNow.year;
+    if (cairoNow.day < cycleStartDay) {
       baseMonth -= 1;
       if (baseMonth < 0) {
         baseMonth = 11;
@@ -68,11 +70,9 @@ export async function GET(req) {
       let nextY = y;
       if (nextM > 11) { nextM = 0; nextY += 1; }
 
-      // Egypt local time offset is UTC+3 (Egypt DST). A cycle starting on day 20 in Egypt
-      // begins at midnight 00:00:00 Egypt time (21:00:00 UTC on the 19th).
-      // Using UTC-3h margin ensures all transactions recorded from midnight on the 20th in Egypt are included.
-      const start = new Date(Date.UTC(y, m, cycleStartDay, 0, 0, 0) - (3 * 3600 * 1000));
-      const end = new Date(Date.UTC(nextY, nextM, cycleStartDay, 0, 0, 0) - (3 * 3600 * 1000));
+      // Cycle boundaries align to 00:00:00 Africa/Cairo (automatically handling EET UTC+2 & EEST UTC+3 DST).
+      const start = getCairoMidnightUtc(y, m, cycleStartDay);
+      const end = getCairoMidnightUtc(nextY, nextM, cycleStartDay);
 
       const monthNames = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"];
       const shortYear = String(nextY).slice(-2);
@@ -288,11 +288,9 @@ export async function GET(req) {
     const carriedInTransactions = [];
     const carriedOutTransactions = [];
 
-    const todayStr = now.toISOString().split('T')[0];
-
     allTransactions.forEach(t => {
       const tDate = new Date(t.transaction_date);
-      const isToday = t.transaction_date.startsWith(todayStr);
+      const isToday = getCairoDateParts(tDate).dateStr === cairoNow.dateStr;
       const isCarried = !!t.is_carried_forward;
 
       const isInTargetCycle = tDate >= targetBounds.start && tDate < targetBounds.end;
@@ -414,7 +412,7 @@ export async function GET(req) {
     const commitments = returnCategories.reduce((sum, c) => sum + Math.max(0, c.remaining), 0);
 
     // Days Left calculation for the target cycle
-    const midnightNow = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    const midnightNow = getCairoMidnightUtc(cairoNow.year, cairoNow.month, cairoNow.day);
     let daysLeft = 0;
     if (isCurrent) {
       daysLeft = Math.max(0, Math.round((targetBounds.end - midnightNow) / (1000 * 60 * 60 * 24)));
@@ -505,19 +503,22 @@ export async function GET(req) {
     });
 
     let filteredHistoryItems;
-    const historyNow = new Date();
     // Default history view strictly to Current Cycle transactions ([...outgoing, ...incoming])
     if (historyFilter === 'all_time') {
       filteredHistoryItems = allFormattedHistoryItems;
     } else if (historyFilter === 'today') {
       filteredHistoryItems = [...outgoing, ...incoming].filter(item => {
         const date = new Date(item.timestamp);
-        return date.toDateString() === historyNow.toDateString();
+        return getCairoDateParts(date).dateStr === cairoNow.dateStr;
       });
     } else if (historyFilter === 'week') {
-      const startOfWeek = new Date(historyNow);
-      startOfWeek.setHours(0, 0, 0, 0);
-      startOfWeek.setDate(historyNow.getDate() - historyNow.getDay());
+      const cairoWeekday = new Date(Date.UTC(cairoNow.year, cairoNow.month, cairoNow.day)).getUTCDay();
+      const weekStartAnchor = new Date(Date.UTC(cairoNow.year, cairoNow.month, cairoNow.day - cairoWeekday));
+      const startOfWeek = getCairoMidnightUtc(
+        weekStartAnchor.getUTCFullYear(),
+        weekStartAnchor.getUTCMonth(),
+        weekStartAnchor.getUTCDate()
+      );
       filteredHistoryItems = [...outgoing, ...incoming].filter(item => new Date(item.timestamp) >= startOfWeek);
     } else {
       // Default: Only transactions from current cycle

@@ -9,6 +9,7 @@ import android.content.pm.PackageManager;
 import android.database.Cursor;
 import android.provider.Telephony;
 import android.graphics.Bitmap;
+import android.graphics.Color;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.VibrationEffect;
@@ -86,11 +87,7 @@ public class MainActivity extends AppCompatActivity {
 
         // 1. Edge-to-Edge System Bar Configuration
         WindowCompat.setDecorFitsSystemWindows(getWindow(), false);
-        WindowInsetsControllerCompat insetsController = WindowCompat.getInsetsController(getWindow(), getWindow().getDecorView());
-        if (insetsController != null) {
-            insetsController.setAppearanceLightStatusBars(false);
-            insetsController.setAppearanceLightNavigationBars(false);
-        }
+        applySystemBarAppearance(false);
 
         setContentView(R.layout.activity_main);
 
@@ -114,8 +111,21 @@ public class MainActivity extends AppCompatActivity {
         getOnBackPressedDispatcher().addCallback(this, new androidx.activity.OnBackPressedCallback(true) {
             @Override
             public void handleOnBackPressed() {
-                if (webView != null && webView.canGoBack()) {
-                    webView.goBack();
+                if (webView != null) {
+                    webView.evaluateJavascript(
+                        "(function(){ return window.onAndroidBackPressed ? window.onAndroidBackPressed() : false; })()",
+                        result -> {
+                            if ("true".equals(result)) {
+                                return;
+                            }
+                            if (webView.canGoBack()) {
+                                webView.goBack();
+                            } else {
+                                setEnabled(false);
+                                getOnBackPressedDispatcher().onBackPressed();
+                            }
+                        }
+                    );
                 } else {
                     setEnabled(false);
                     getOnBackPressedDispatcher().onBackPressed();
@@ -580,6 +590,22 @@ public class MainActivity extends AppCompatActivity {
         @JavascriptInterface
         public void triggerGoogleSignIn() {
             mActivity.startNativeGoogleSignIn();
+        }
+
+        @JavascriptInterface
+        public void setLightStatusBar(boolean isLight) {
+            mActivity.runOnUiThread(() -> mActivity.applySystemBarAppearance(isLight));
+        }
+    }
+
+    public void applySystemBarAppearance(boolean isLight) {
+        int barColor = Color.parseColor(isLight ? "#F8FAFC" : "#0F172A");
+        getWindow().setStatusBarColor(barColor);
+        getWindow().setNavigationBarColor(barColor);
+        WindowInsetsControllerCompat insetsController = WindowCompat.getInsetsController(getWindow(), getWindow().getDecorView());
+        if (insetsController != null) {
+            insetsController.setAppearanceLightStatusBars(isLight);
+            insetsController.setAppearanceLightNavigationBars(isLight);
         }
     }
 }

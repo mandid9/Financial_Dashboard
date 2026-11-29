@@ -1,5 +1,5 @@
 // Service Worker: Push Notifications + Stale-While-Revalidate Static Asset Caching
-const CACHE_NAME = 'expenses-pwa-v3';
+const CACHE_NAME = 'expenses-pwa-v4';
 const STATIC_ASSETS = [
   '/',
   '/index.html',

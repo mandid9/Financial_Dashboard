@@ -1,5 +1,6 @@
 import webpush from 'web-push';
 import { supabase } from '@/lib/supabase';
+import { getCairoDateParts, getCairoMidnightUtc } from '@/lib/cairoTime';
 
 function usableEnvValue(value) {
   if (!value || value.includes('[SENSITIVE]')) return '';
@@ -85,11 +86,11 @@ export async function sendPushToAll(payload, targetUserId = null) {
  */
 export async function evaluateAndDispatchTriggers(forceDaily = false, targetUserId = null) {
   try {
-    const now = new Date();
+    const cairoNow = getCairoDateParts(new Date());
     const cycleStartDay = 20;
-    let cycleMonth = now.getMonth();
-    let cycleYear = now.getFullYear();
-    if (now.getDate() < cycleStartDay) {
+    let cycleMonth = cairoNow.month;
+    let cycleYear = cairoNow.year;
+    if (cairoNow.day < cycleStartDay) {
       cycleMonth -= 1;
       if (cycleMonth < 0) { cycleMonth = 11; cycleYear -= 1; }
     }
@@ -98,13 +99,13 @@ export async function evaluateAndDispatchTriggers(forceDaily = false, targetUser
     let nextY = cycleYear;
     if (nextM > 11) { nextM = 0; nextY += 1; }
 
-    const currentCycleStart = new Date(cycleYear, cycleMonth, cycleStartDay, 0, 0, 0);
-    const currentCycleEnd = new Date(nextY, nextM, cycleStartDay, 0, 0, 0);
+    const currentCycleStart = getCairoMidnightUtc(cycleYear, cycleMonth, cycleStartDay);
+    const currentCycleEnd = getCairoMidnightUtc(nextY, nextM, cycleStartDay);
 
     let prevM = cycleMonth - 1;
     let prevY = cycleYear;
     if (prevM < 0) { prevM = 11; prevY -= 1; }
-    const prevCycleStart = new Date(prevY, prevM, cycleStartDay, 0, 0, 0);
+    const prevCycleStart = getCairoMidnightUtc(prevY, prevM, cycleStartDay);
 
     let catQuery = supabase.from('categories').select('id, name, planned_amount');
     let txQuery = supabase

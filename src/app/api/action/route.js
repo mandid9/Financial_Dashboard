@@ -42,6 +42,13 @@ function parseValidAmount(val) {
   return Math.round(num * 100) / 100;
 }
 
+function parseValidIsoDate(val) {
+  if (!val || typeof val !== 'string') return null;
+  const d = new Date(val);
+  if (isNaN(d.getTime())) return null;
+  return d.toISOString();
+}
+
 export async function POST(req) {
   const user = await getAuthenticatedUser(req);
   if (!user) return unauthorizedResponse();
@@ -157,7 +164,7 @@ export async function POST(req) {
       }
 
       case 'addManualExpense': {
-        const [rawAmount, catName, note, merchant, isCarried] = args;
+        const [rawAmount, catName, note, merchant, isCarried, rawDate] = args;
         const amount = parseValidAmount(rawAmount);
         if (amount === null || amount <= 0) {
           return NextResponse.json({ error: 'Valid positive amount is required' }, { status: 400 });
@@ -171,7 +178,7 @@ export async function POST(req) {
           note: sanitizeStr(note, 500),
           source_or_merchant: sanitizeStr(merchant, 200) || 'Manual Expense',
           is_carried_forward: !!isCarried,
-          transaction_date: new Date().toISOString()
+          transaction_date: parseValidIsoDate(rawDate) || new Date().toISOString()
         }]);
         if (error) throw error;
         evaluateAndDispatchTriggers(false, userId).catch(err => console.warn('Push alert error:', err));
@@ -179,7 +186,7 @@ export async function POST(req) {
       }
 
       case 'addManualIncome': {
-        const [rawAmount, source, note, extra, isCarried] = args;
+        const [rawAmount, source, note, extra, isCarried, rawDate] = args;
         const amount = parseValidAmount(rawAmount);
         if (amount === null || amount <= 0) {
           return NextResponse.json({ error: 'Valid positive amount is required' }, { status: 400 });
@@ -191,7 +198,7 @@ export async function POST(req) {
           source_or_merchant: sanitizeStr(source, 200) || 'Manual Income',
           note: sanitizeStr(note, 500),
           is_carried_forward: !!isCarried,
-          transaction_date: new Date().toISOString()
+          transaction_date: parseValidIsoDate(rawDate) || new Date().toISOString()
         }]);
         if (error) throw error;
         return NextResponse.json({ success: true });

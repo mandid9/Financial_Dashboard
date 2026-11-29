@@ -272,13 +272,15 @@
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { color-scheme: dark; }
+    html[data-theme="light"] { color-scheme: light; }
     body {
       font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
       background-color: var(--bg);
       color: var(--text);
       line-height: 1.5;
       -webkit-tap-highlight-color: transparent;
-      padding-bottom: 96px;
+      padding-bottom: calc(104px + env(safe-area-inset-bottom, 0px));
       letter-spacing: -0.01em;
       transition: background-color 200ms ease, color 200ms ease;
     }
@@ -453,7 +455,7 @@
     /* Floating Island Bottom Navigation */
     .bottom-nav {
       position: fixed;
-      bottom: 12px;
+      bottom: calc(12px + env(safe-area-inset-bottom, 0px));
       left: 50%;
       transform: translateX(-50%);
       width: calc(100% - 32px);
@@ -486,7 +488,7 @@
 
     .fab {
       position: fixed;
-      bottom: 84px;
+      bottom: calc(84px + env(safe-area-inset-bottom, 0px));
       right: max(20px, calc(50vw - 320px));
       width: 52px;
       height: 52px;
@@ -500,8 +502,9 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      transition: transform var(--duration-fast) var(--ease-spring), box-shadow var(--duration-fast) ease-out;
+      transition: transform var(--duration-fast) var(--ease-spring), box-shadow var(--duration-fast) ease-out, opacity 180ms ease;
     }
+    .fab.hidden-fab { opacity: 0; pointer-events: none; transform: scale(0.85); }
     .fab:active { transform: scale(0.92); }
     @media (hover: hover) and (pointer: fine) {
       .fab:hover { transform: scale(1.06); box-shadow: 0 10px 28px rgba(79, 70, 229, 0.55); }
@@ -555,11 +558,13 @@
     }
     
     .modal {
-      background: var(--surface);
+      background: var(--bg-surface);
+      border-top: 1px solid var(--surface-border);
+      box-shadow: 0 -12px 40px rgba(0, 0, 0, 0.45);
       width: 100%;
       max-width: 700px;
       border-radius: 20px 20px 0 0;
-      padding: 24px;
+      padding: 24px 24px calc(24px + env(safe-area-inset-bottom, 0px));
       transform: translateY(100%);
       transition: transform var(--duration-modal) var(--ease-drawer);
       max-height: 90vh;
@@ -574,7 +579,7 @@
 
     .toast-container {
       position: fixed;
-      bottom: 90px;
+      bottom: calc(92px + env(safe-area-inset-bottom, 0px));
       left: 50%;
       transform: translateX(-50%);
       z-index: 2000;
@@ -586,13 +591,14 @@
       max-width: 90vw;
     }
     .toast {
-      background: var(--surface-hover);
+      background: var(--bg-surface);
+      border: 1px solid var(--surface-border);
       color: var(--text);
       padding: 12px 20px;
       border-radius: 999px;
       font-size: 14px;
       font-weight: 500;
-      box-shadow: 0 8px 16px rgba(0,0,0,0.3);
+      box-shadow: 0 10px 28px rgba(0,0,0,0.45);
       animation: toast-in 220ms var(--ease-out) forwards;
       pointer-events: auto;
       transition: transform 140ms ease-out, opacity 140ms ease-out;
@@ -904,23 +910,96 @@
     }
 
     #chart-tooltip {
-      background: var(--surface-card);
+      background: var(--bg-surface);
       border: 1px solid var(--surface-border);
-      color: var(--text-primary);
+      color: var(--text);
       border-radius: 10px;
-      padding: 10px 14px;
+      padding: 8px 12px;
       font-size: 13px;
       pointer-events: none;
       position: fixed;
       z-index: 9999;
-      display: none;
+      opacity: 0;
       min-width: 120px;
-      box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+      box-shadow: 0 8px 24px rgba(0,0,0,0.35);
+      transition: opacity 120ms ease;
     }
 
-    [data-theme="light"] button:hover {
+    .btn-inline-refresh {
+      background: transparent;
+      border: none;
+      padding: 4px 6px;
+      font-size: 13px;
+      color: var(--text-muted);
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    .btn-inline-refresh.spinning { animation: spin 0.7s linear infinite; color: var(--primary); }
+    @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+
+    .quick-cats-row {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px dashed var(--surface-border);
+    }
+    .quick-cat-chip {
+      padding: 4px 10px;
+      font-size: 11px;
+      font-weight: 600;
+      border-radius: 999px;
+      background: rgba(99, 102, 241, 0.1);
+      border: 1px solid rgba(99, 102, 241, 0.22);
+      color: var(--text-secondary);
+      cursor: pointer;
+    }
+    .quick-cat-chip:active { transform: scale(0.94); }
+
+    .pacing-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 8px;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 500;
+      background: rgba(16, 185, 129, 0.08);
+      border: 1px solid rgba(16, 185, 129, 0.2);
+      color: var(--text-secondary);
+    }
+    .chart-readout {
+      margin: -8px 0 16px;
+      padding: 8px 12px;
+      border-radius: 10px;
+      background: var(--surface-hover);
+      border: 1px solid var(--surface-border);
+      font-size: 12px;
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .chart-readout.visible { display: flex; }
+
+    [data-theme="light"] button:not(.primary):not(.danger):not(.alt):not(.nav-btn):not(.icon-btn):not(.cycle-nav-btn):not(.avatar-btn):not(.btn-google):not(.quick-cat-chip):not(.btn-inline-refresh):hover {
       background: #e2e8f0 !important;
       border-color: #cbd5e1 !important;
+    }
+    [data-theme="light"] button.danger:hover {
+      background: rgba(225, 29, 72, 0.16) !important;
+    }
+    [data-theme="light"] .quick-cat-chip {
+      background: #eef2ff;
+      border-color: #c7d2fe;
+      color: #3730a3;
+    }
+    [data-theme="light"] .toast {
+      background: #ffffff;
+      border-color: #e2e8f0;
+      box-shadow: 0 10px 28px rgba(15, 23, 42, 0.14);
     }
 
     [data-theme="light"] select {
@@ -960,9 +1039,10 @@
   
   <div class="header-bar">
     <div style="display:flex; justify-content:space-between; align-items:center;">
-      <div style="display:flex; align-items:center; gap:8px">
+      <div style="display:flex; align-items:center; gap:6px">
         <h1>Expenses</h1>
         <small id="last-updated" style="font-size:11px; color:var(--text-muted); margin-left:4px">Updating...</small>
+        <button id="btn-manual-refresh" class="btn-inline-refresh" onclick="manualRefreshDashboard()" title="Refresh dashboard" aria-label="Refresh dashboard">↻</button>
       </div>
       <div style="display:flex; align-items:center; gap:8px">
         <button id="privacy-toggle-btn" class="icon-btn" onclick="togglePrivacyMode()" title="Toggle Privacy (Blur Numbers)">
@@ -1011,6 +1091,7 @@
     <div id="home-budget-alerts" class="budget-alert">⚠️ Over Budget Alert: One or more categories have exceeded their planned limit.</div>
 
     <div id="home-chart-container" class="chart-layout"></div>
+    <div id="donut-selected-readout" class="chart-readout"></div>
 
     <h2 id="home-attention-header">Needs Attention <span class="badge blue" id="home-uncat-count">0</span></h2>
     <div id="home-uncategorized-list">
@@ -1027,7 +1108,8 @@
     <div class="filter-pills" id="history-filters">
       <div class="pill" data-filter="today">Today</div>
       <div class="pill" data-filter="week">This Week</div>
-      <div class="pill active" data-filter="month">This Month</div>
+      <div class="pill active" data-filter="month">This Cycle</div>
+      <div class="pill" data-filter="all_time">All Time</div>
     </div>
     
     <div class="filter-pills" id="history-type-filters" style="margin-bottom:12px; gap:6px;">
@@ -1053,8 +1135,7 @@
     <button id="history-load-more" class="alt" style="display:none; width:100%; margin-top:16px" onclick="loadMoreHistory()">Load more history</button>
 
     <div style="margin-top:24px; display:flex; flex-direction:column; gap:12px;">
-      <button class="alt" onclick="carrySelected()">Carry Selected Forward</button>
-      <button class="danger" onclick="confirmCloseCycle()">Close Cycle & Backup</button>
+      <button class="danger" onclick="confirmCloseCycle()">Close Cycle & Rollover Debt</button>
     </div>
   </div>
 
@@ -1063,7 +1144,7 @@
     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
       <div>
         <h2 style="margin-bottom:2px">Budget Categories</h2>
-        <small style="color:var(--text-muted)">Manage planned allocations & drag to reorder</small>
+        <small style="color:var(--text-muted)">Manage planned allocations & reorder</small>
       </div>
       <button class="primary" onclick="openAddCategoryModal()" style="padding:8px 14px; font-size:12px">+ Add Category</button>
     </div>
@@ -1075,18 +1156,25 @@
 
   <!-- INSIGHTS PAGE -->
   <div id="page-insights" class="page">
-    <h2 style="margin-bottom: 24px">Cycle Comparisons</h2>
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom: 16px">
+      <h2 style="margin:0">Cycle Comparisons</h2>
+      <div style="display:flex; gap:10px; font-size:11px; color:var(--text-secondary); align-items:center">
+        <span style="display:inline-flex; align-items:center; gap:4px"><span style="width:8px; height:8px; border-radius:2px; background:var(--success); display:inline-block"></span>Income</span>
+        <span style="display:inline-flex; align-items:center; gap:4px"><span style="width:8px; height:8px; border-radius:2px; background:var(--danger); display:inline-block"></span>Expenses</span>
+      </div>
+    </div>
     <div class="card">
       <div id="insights-charts" style="display:flex; align-items:flex-end; gap:8px; height:180px; padding:16px 0; border-bottom:1px solid var(--surface-border)"></div>
       <div id="insights-labels" style="display:flex; gap:8px; margin-top:8px; font-size:11px; text-align:center; color:var(--text-muted)"></div>
     </div>
-    <div id="insights-details" style="margin-top: 24px"></div>
+    <div id="insights-selected-readout" class="chart-readout" style="margin-top:0"></div>
+    <div id="insights-details" style="margin-top: 20px"></div>
   </div>
 
 </div>
 
 <!-- CHART TOOLTIP -->
-<div id="chart-tooltip" style="position:fixed; border:1px solid var(--surface-border); padding:8px 12px; border-radius:8px; pointer-events:none; opacity:0; transition:opacity 0.2s; z-index:1000; font-size:13px; font-weight:500; box-shadow:0 4px 12px rgba(0,0,0,0.3)"></div>
+<div id="chart-tooltip"></div>
 
 <!-- FAB -->
 <button class="fab" onclick="openManualEntryModal()">+</button>
@@ -1320,6 +1408,7 @@
     </div>
     <input type="text" inputmode="decimal" id="manual-amount" placeholder="Amount (0.00)">
     <input type="text" id="manual-merchant" placeholder="Merchant / Source">
+    <input type="date" id="manual-date" aria-label="Transaction Date">
     <select id="manual-category" onchange="onManualCategoryChange()">
       <option value="">Select Category...</option>
     </select>
@@ -1369,7 +1458,10 @@
     
     <div id="split-parts-container"></div>
     
-    <button class="alt" style="width:100%; margin-bottom:16px" onclick="addSplitPart()">+ Add Part</button>
+    <div style="display:flex; gap:8px; margin-bottom:16px">
+      <button class="alt" style="flex:1" onclick="addSplitPart()">+ Add Part</button>
+      <button class="alt" style="flex:1" onclick="splitFiftyFifty()">⚡ 50 / 50 Split</button>
+    </div>
     
     <div class="card" style="padding:12px; margin-bottom:16px; display:flex; flex-direction:column; gap:8px;">
       <div style="display:flex; justify-content:space-between; align-items:center;">
@@ -1421,7 +1513,7 @@
       <button class="alt" style="padding:14px; text-align:left; display:flex; align-items:center; gap:12px; border:1px solid rgba(34,197,94,0.4)" onclick="resolveDebtChoice('paid')">
         <span style="font-size:24px">💵</span>
         <div>
-          <strong style="display:block; font-size:15px; color:#4ade80">Paid</strong>
+          <strong style="display:block; font-size:15px; color:var(--success)">Paid</strong>
           <small style="opacity:0.8; font-size:11px">Cutting off the debt limit (repayment)</small>
         </div>
       </button>
@@ -1455,6 +1547,19 @@
   </div>
 </div>
 
+<!-- Generic Styled Confirmation Modal -->
+<div id="modal-confirm" class="modal-backdrop" role="dialog" aria-modal="true" aria-hidden="true" onclick="closeConfirmModal(event)">
+  <div class="modal" style="max-width:360px; text-align:center">
+    <div style="font-size:34px; margin-bottom:8px" id="generic-confirm-icon">⚠️</div>
+    <h2 style="margin-bottom:6px" id="generic-confirm-title">Confirm Action</h2>
+    <p style="font-size:13px; color:var(--text-secondary); margin-bottom:18px" id="generic-confirm-desc">Are you sure?</p>
+    <div style="display:flex; gap:10px">
+      <button class="alt" style="flex:1" onclick="resolveGenericConfirm(false)">Cancel</button>
+      <button class="danger" style="flex:1" id="generic-confirm-btn" onclick="resolveGenericConfirm(true)">Confirm</button>
+    </div>
+  </div>
+</div>
+
 <script>
 // --- 1. STATE ---
 const state = {
@@ -1483,12 +1588,75 @@ const state = {
   cycleCache: {}
 };
 
+function getCairoDateParts(date = new Date()) {
+  try {
+    const parts = new Intl.DateTimeFormat('en-CA', {
+      timeZone: 'Africa/Cairo',
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit'
+    }).formatToParts(date);
+    const map = {};
+    for (const p of parts) {
+      if (p.type !== 'literal') map[p.type] = p.value;
+    }
+    return {
+      year: parseInt(map.year, 10),
+      month: parseInt(map.month, 10) - 1,
+      day: parseInt(map.day, 10),
+      dateStr: `${map.year}-${map.month}-${map.day}`
+    };
+  } catch (e) {
+    const y = date.getFullYear();
+    const m = date.getMonth();
+    const d = date.getDate();
+    return {
+      year: y,
+      month: m,
+      day: d,
+      dateStr: `${y}-${String(m + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`
+    };
+  }
+}
+
+function getCairoMidnightUtc(year, month, day) {
+  const approxUtcMs = Date.UTC(year, month, day, 0, 0, 0);
+  try {
+    const fmtCairo = new Intl.DateTimeFormat('en-US', {
+      timeZone: 'Africa/Cairo',
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+      hour: '2-digit',
+      minute: '2-digit',
+      second: '2-digit',
+      hour12: false
+    });
+    const getOffsetMs = (utcMs) => {
+      const parts = fmtCairo.formatToParts(new Date(utcMs));
+      const m = {};
+      for (const p of parts) {
+        if (p.type !== 'literal') m[p.type] = parseInt(p.value, 10);
+      }
+      const h = m.hour === 24 ? 0 : m.hour;
+      return Date.UTC(m.year, m.month - 1, m.day, h, m.minute, m.second) - utcMs;
+    };
+    let offset = getOffsetMs(approxUtcMs);
+    let targetUtc = approxUtcMs - offset;
+    const offset2 = getOffsetMs(targetUtc);
+    if (offset2 !== offset) targetUtc = approxUtcMs - offset2;
+    return new Date(targetUtc);
+  } catch (e) {
+    return new Date(approxUtcMs - 2 * 3600 * 1000);
+  }
+}
+
 function getLocalCycleInfo(offset) {
-  const now = new Date();
+  const cairoNow = getCairoDateParts(new Date());
   const cycleStartDay = 20;
-  let baseMonth = now.getMonth();
-  let baseYear = now.getFullYear();
-  if (now.getDate() < cycleStartDay) {
+  let baseMonth = cairoNow.month;
+  let baseYear = cairoNow.year;
+  if (cairoNow.day < cycleStartDay) {
     baseMonth -= 1;
     if (baseMonth < 0) { baseMonth = 11; baseYear -= 1; }
   }
@@ -1537,11 +1705,76 @@ function toast(message, type = 'info') {
   el.className = `toast ${type}`;
   el.textContent = message;
   container.appendChild(el);
-  
+  if (type === 'error') haptic(25);
+
   setTimeout(() => {
     el.classList.add('fade-out');
     setTimeout(() => el.remove(), 150);
   }, 3000);
+}
+
+function haptic(ms = 12) {
+  try {
+    if (window.AndroidApp && typeof window.AndroidApp.vibrate === 'function') {
+      window.AndroidApp.vibrate(ms);
+    }
+  } catch (e) {}
+}
+
+let pendingGenericConfirm = null;
+function askConfirm({ icon = '⚠️', title = 'Confirm Action', message = 'Are you sure?', confirmText = 'Confirm', danger = true } = {}) {
+  return new Promise((resolve) => {
+    pendingGenericConfirm = resolve;
+    const iconEl = document.getElementById('generic-confirm-icon');
+    const titleEl = document.getElementById('generic-confirm-title');
+    const descEl = document.getElementById('generic-confirm-desc');
+    const btnEl = document.getElementById('generic-confirm-btn');
+    if (iconEl) iconEl.textContent = icon;
+    if (titleEl) titleEl.textContent = title;
+    if (descEl) descEl.textContent = message;
+    if (btnEl) {
+      btnEl.textContent = confirmText;
+      btnEl.className = danger ? 'danger' : 'primary';
+    }
+    openModal('modal-confirm');
+  });
+}
+
+function resolveGenericConfirm(accepted) {
+  closeModalForce('modal-confirm');
+  if (typeof pendingGenericConfirm === 'function') {
+    const fn = pendingGenericConfirm;
+    pendingGenericConfirm = null;
+    fn(!!accepted);
+  }
+}
+
+function closeConfirmModal(e) {
+  if (e && e.target && e.target.id === 'modal-confirm') {
+    resolveGenericConfirm(false);
+  }
+}
+
+function updateFabVisibility() {
+  const fab = document.querySelector('.fab');
+  if (!fab) return;
+  const activePage = document.querySelector('.page.active')?.id || 'page-home';
+  const isPastCycle = !!(state.cycle && state.cycle.isPast);
+  const showFab = (activePage === 'page-home' || activePage === 'page-history') && !isPastCycle;
+  fab.classList.toggle('hidden-fab', !showFab);
+}
+
+async function manualRefreshDashboard() {
+  const btn = document.getElementById('btn-manual-refresh');
+  if (btn) btn.classList.add('spinning');
+  haptic(10);
+  try {
+    state.cycleCache = {};
+    const ok = await loadData(false);
+    if (ok) toast('Dashboard updated', 'info');
+  } finally {
+    if (btn) btn.classList.remove('spinning');
+  }
 }
 
 function updateAndroidSwipeRefresh() {
@@ -1798,7 +2031,12 @@ function server(fnName, args = [], onSuccess = null, loadingMsg = null) {
 
 let dashboardAbortController = null;
 
-async function loadData(silent = false) {
+async function loadData(silent = false, opts = {}) {
+  if (opts.isPoll) {
+    const hasOpenCard = !!(state.expandedCardId && document.querySelector('.expandable-content.open'));
+    if (hasOpenCard || activeModalId) return false;
+  }
+
   const cacheKey = dashboardCacheKey();
   // 1. Instant Cache-First Paint: If first load, render cached dashboard immediately
   if (!state.dashboard && !state.historyAppend) {
@@ -1860,6 +2098,16 @@ async function loadData(silent = false) {
     state.dashboard = data.dashboard;
     state.historyAppend = false;
     state.budget = data.budget;
+
+    // Reconcile local carryItems cache with server truth when on current cycle
+    if (state.cycleOffset === 0 && (!state.historyFilter || state.historyFilter === 'month') && !state.historySearch) {
+      const serverCarriedIds = new Set([
+        ...(data.dashboard.outgoing || []).filter(t => t.is_carried_forward).map(t => String(t.row)),
+        ...(data.dashboard.incoming || []).filter(t => t.is_carried_forward).map(t => String(t.row))
+      ]);
+      state.carryItems = (state.carryItems || []).filter(i => serverCarriedIds.has(String(i.row)));
+      sessionStorage.setItem('carryItems', JSON.stringify(state.carryItems));
+    }
     if (Array.isArray(data.smsRules)) {
       state.smsRules = data.smsRules.map(normalizeSmsRule);
       state.smsRulesLoaded = true;
@@ -1968,15 +2216,18 @@ function navigateCycle(newOffset) {
 }
 
 function prevCycle() {
+  haptic(8);
   navigateCycle(state.cycleOffset - 1);
 }
 
 function nextCycle() {
+  haptic(8);
   navigateCycle(state.cycleOffset + 1);
 }
 
 function resetCycle() {
   if (state.cycleOffset !== 0) {
+    haptic(10);
     navigateCycle(0);
   }
 }
@@ -1994,32 +2245,33 @@ async function loadMoreHistory() {
   }
 }
 
-// Smart Visibility-Aware Polling (Pauses when screen is off / tab hidden, saves battery & network)
+// Smart Visibility-Aware Polling (Pauses when screen is off / tab hidden, or while user edits an expanded card)
 setInterval(() => {
   if (document.visibilityState === 'visible' && state.user && !state.isLoading) {
-    loadData(true);
+    loadData(true, { isPoll: true });
   }
 }, 60000);
 
 document.addEventListener('visibilitychange', () => {
-  if (document.visibilityState === 'visible') {
-    loadData(true);
+  if (document.visibilityState === 'visible' && state.user && !state.isLoading) {
+    loadData(true, { isPoll: true });
   }
 });
 
 // --- 3. NAVIGATION ---
+function switchTab(targetId) {
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.target === targetId));
+  document.querySelectorAll('.page').forEach(p => p.classList.toggle('active', p.id === targetId));
+  state.expandedCardId = null;
+  if (targetId === 'page-history') renderHistory();
+  if (targetId === 'page-insights') renderInsights();
+  updateAndroidSwipeRefresh();
+  updateFabVisibility();
+}
+
 document.querySelectorAll('.nav-btn').forEach(btn => {
   btn.addEventListener('click', (e) => {
-    document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
-    e.currentTarget.classList.add('active');
-    
-    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
-    document.getElementById(e.currentTarget.dataset.target).classList.add('active');
-    
-    state.expandedCardId = null;
-    if(e.currentTarget.dataset.target === 'page-history') renderHistory();
-    if(e.currentTarget.dataset.target === 'page-insights') renderInsights();
-    updateAndroidSwipeRefresh();
+    switchTab(e.currentTarget.dataset.target);
   });
 });
 
@@ -2084,22 +2336,33 @@ function renderHome() {
   heroBal.className = m.netBalance >= 0 ? 'text-green' : 'text-red';
   
   const incEl = document.getElementById('home-hero-subtitle');
+  const compEl = document.getElementById('home-month-comparison');
   if (c.isCurrent) {
     let sub = '';
     if (state.dashboard.todayIncome > 0) sub += `+ <span class="amount">${fmt(state.dashboard.todayIncome)}</span> income today \u2022 `;
     sub += `<span class="amount">${fmt(state.dashboard.todayTotal)}</span> spent today`;
     incEl.innerHTML = sub;
+    if (compEl) {
+      const daysLeft = Math.max(1, Number(m.days) || 1);
+      const safeDaily = Math.max(0, Number(m.available) || 0) / daysLeft;
+      const dailyColor = m.available >= 0 ? 'var(--success)' : 'var(--danger)';
+      compEl.innerHTML = `<span class="pacing-pill"><span>⚡ Safe Daily Pace:</span><strong class="amount" style="color:${dailyColor}">${m.available >= 0 ? fmt(safeDaily) + '/day' : 'Over Budget'}</strong></span>`;
+    }
   } else if (c.isNext) {
-    const carriedList = state.dashboard.carriedTransactions || [];
+    const cb = state.dashboard.carriedBreakdown || {};
+    const carriedList = (Array.isArray(cb.carriedIn) && cb.carriedIn.length > 0) ? cb.carriedIn : (state.dashboard.carriedTransactions || []);
     const carriedCount = carriedList.length;
     const carriedSum = carriedList.reduce((s, t) => s + (Number(t.amount) || 0), 0);
     const carriedText = carriedCount === 0 
       ? '0 carried items (EGP 0.00)' 
       : `${carriedCount} carried item${carriedCount > 1 ? 's' : ''} (<span class="amount">${fmt(carriedSum)}</span>)`;
     incEl.innerHTML = `${carriedText} \u2022 Planned Budget: <span class="amount">${fmt(m.planned)}</span>`;
+    if (compEl) compEl.innerHTML = '';
   } else {
     incEl.innerHTML = `Income: <span class="amount">${fmt(m.income)}</span> \u2022 Spent: <span class="amount">${fmt(m.actual)}</span>`;
+    if (compEl) compEl.innerHTML = '';
   }
+  updateFabVisibility();
   
   // Metrics Grid
   // Available: Planned - Actual
@@ -2226,11 +2489,7 @@ function drawChart() {
       pathData = `M ${x1.toFixed(2)} ${y1.toFixed(2)} A ${R} ${R} 0 ${largeArc} 1 ${x2.toFixed(2)} ${y2.toFixed(2)} L ${ix1.toFixed(2)} ${iy1.toFixed(2)} A ${r} ${r} 0 ${largeArc} 0 ${ix2.toFixed(2)} ${iy2.toFixed(2)} Z`;
     }
 
-    svg += `<path d="${pathData}" fill="${color}" stroke="var(--bg)" stroke-width="2" style="cursor:pointer; transition:opacity 0.2s"
-      onclick="showChartTooltip(event, '${esc(c.name)}', ${c.actual})"
-      onmouseover="showChartTooltip(event, '${esc(c.name)}', ${c.actual})"
-      onmouseout="hideChartTooltip()" 
-      onmousemove="moveChartTooltip(event)" />`;
+    svg += `<path class="donut-slice" data-cat="${esc(c.name)}" data-val="${c.actual}" data-pct="${((c.actual / total) * 100).toFixed(1)}" d="${pathData}" fill="${color}" stroke="var(--bg)" stroke-width="2" style="cursor:pointer; transition:opacity 0.2s" />`;
   });
   svg += `</svg>`;
 
@@ -2251,7 +2510,7 @@ function drawChart() {
   cats.forEach((c, i) => {
     const pct = ((c.actual / total) * 100).toFixed(1);
     const color = CHART_COLORS[i % CHART_COLORS.length];
-    legend += `<div class="chart-legend-item">
+    legend += `<div class="chart-legend-item" data-cat="${esc(c.name)}" data-val="${c.actual}" data-pct="${pct}" style="cursor:pointer">
       <div class="chart-legend-dot" style="background:${color}"></div>
       <div class="chart-legend-name">${esc(c.name)}</div>
       <div class="chart-legend-val amount">${fmt(c.actual)}</div>
@@ -2261,6 +2520,22 @@ function drawChart() {
   legend += '</div>';
 
   container.innerHTML = `${chartWrapper}${legend}`;
+
+  const readoutEl = document.getElementById('donut-selected-readout');
+  const selectSlice = (name, val, pct) => {
+    if (!readoutEl) return;
+    readoutEl.innerHTML = `<span><strong>${esc(name)}</strong> <span style="color:var(--text-muted)">(${pct}%)</span></span><strong class="amount" style="color:var(--danger)">${fmt(val)}</strong>`;
+    readoutEl.classList.add('visible');
+  };
+  container.querySelectorAll('.donut-slice, .chart-legend-item').forEach(el => {
+    el.addEventListener('click', () => {
+      haptic(8);
+      selectSlice(el.dataset.cat, Number(el.dataset.val) || 0, el.dataset.pct || '0');
+    });
+    el.addEventListener('mouseenter', (e) => showChartTooltip(e, el.dataset.cat, Number(el.dataset.val) || 0));
+    el.addEventListener('mousemove', moveChartTooltip);
+    el.addEventListener('mouseleave', hideChartTooltip);
+  });
 }
   
 function showChartTooltip(e, name, amount) {
@@ -2373,7 +2648,7 @@ function renderSummaryReport() {
         </div>
         <div style="display:flex; justify-content:space-between; align-items:center; border-top:1px solid var(--surface-border); padding-top:6px; margin-top:2px; font-weight:700; color:var(--text)">
           <span>Unpaid Remainder:</span>
-          <span class="amount" style="font-family:'Geist Mono', monospace; font-variant-numeric:tabular-nums; white-space:nowrap; text-align:right; flex-shrink:0; margin-left:8px; color:${(debt.unpaidRemainder||0) > 0 ? 'var(--danger)' : '#4ade80'}; font-size:14px">${fmt(debt.unpaidRemainder || 0)}</span>
+          <span class="amount" style="font-family:'Geist Mono', monospace; font-variant-numeric:tabular-nums; white-space:nowrap; text-align:right; flex-shrink:0; margin-left:8px; color:${(debt.unpaidRemainder||0) > 0 ? 'var(--danger)' : 'var(--success)'}; font-size:14px">${fmt(debt.unpaidRemainder || 0)}</span>
         </div>
       </div>
     </div>
@@ -2414,7 +2689,7 @@ function renderSummaryReport() {
                 <strong class="amount" style="font-family:'Geist Mono', monospace; font-variant-numeric:tabular-nums; white-space:nowrap; text-align:right">${fmt(grossInc)}</strong>
               </div>
               ${carriedOutInc > 0 ? `<div class="flex-row" style="font-size:11px; color:var(--text-muted); display:flex; justify-content:space-between; align-items:center;"><span>(-) Deferred to Next Cycle:</span><strong class="amount" style="color:var(--danger); font-family:'Geist Mono', monospace; font-variant-numeric:tabular-nums; white-space:nowrap; text-align:right">- ${fmt(carriedOutInc)}</strong></div>` : ''}
-              ${carriedInInc > 0 ? `<div class="flex-row" style="font-size:11px; color:#60a5fa; display:flex; justify-content:space-between; align-items:center;"><span>(+) Carried In from Previous:</span><strong class="amount" style="color:var(--success); font-family:'Geist Mono', monospace; font-variant-numeric:tabular-nums; white-space:nowrap; text-align:right">+ ${fmt(carriedInInc)}</strong></div>` : ''}
+              ${carriedInInc > 0 ? `<div class="flex-row" style="font-size:11px; color:var(--primary); display:flex; justify-content:space-between; align-items:center;"><span>(+) Carried In from Previous:</span><strong class="amount" style="color:var(--success); font-family:'Geist Mono', monospace; font-variant-numeric:tabular-nums; white-space:nowrap; text-align:right">+ ${fmt(carriedInInc)}</strong></div>` : ''}
               <div class="flex-row" style="border-top:1px solid var(--surface-border); padding-top:4px; margin-top:4px; font-weight:700; display:flex; justify-content:space-between; align-items:center;">
                 <span>= Effective Cycle Income:</span>
                 <span class="amount" style="color:var(--success); font-size:13px; font-family:'Geist Mono', monospace; font-variant-numeric:tabular-nums; white-space:nowrap; text-align:right">${fmt(effInc)}</span>
@@ -2448,7 +2723,7 @@ function renderSummaryReport() {
           <div class="card" style="margin-bottom:14px; padding:12px; background:rgba(59,130,246,0.06); border:1px solid rgba(59,130,246,0.25); border-radius:12px">
             <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px">
               <strong>📥 Carried Over From Previous Cycle (${carriedIn.length})</strong>
-              <span class="amount" style="font-weight:700; color:#60a5fa; font-size:14px; white-space:nowrap; font-family:'Geist Mono', monospace; font-variant-numeric:tabular-nums">+ ${fmt(carriedInSum)}</span>
+              <span class="amount" style="font-weight:700; color:var(--primary); font-size:14px; white-space:nowrap; font-family:'Geist Mono', monospace; font-variant-numeric:tabular-nums">+ ${fmt(carriedInSum)}</span>
             </div>
             <div style="font-size:12px; color:var(--text-secondary); display:flex; flex-direction:column;">
               ${carriedIn.map(t => `
@@ -2540,20 +2815,39 @@ function renderInsights() {
   const labelsEl = document.getElementById('insights-labels');
   
   if (chartEl && labelsEl) {
-    chartEl.innerHTML = cycles.map(c => {
+    chartEl.innerHTML = cycles.map((c, idx) => {
       const hOut = (c.outgoing / maxVal) * 100;
       const hInc = (c.income / maxVal) * 100;
       return `
-        <div style="flex:1; display:flex; gap:4px; height:100%; align-items:flex-end; justify-content:center">
-          <div style="width:12px; height:${hInc}%; background:var(--success); border-radius:4px 4px 0 0" 
-               onmouseover="showChartTooltip(event, 'Income (${c.label})', ${c.income})" onmouseout="hideChartTooltip()" onmousemove="moveChartTooltip(event)"></div>
-          <div style="width:12px; height:${hOut}%; background:var(--danger); border-radius:4px 4px 0 0"
-               onmouseover="showChartTooltip(event, 'Expenses (${c.label})', ${c.outgoing})" onmouseout="hideChartTooltip()" onmousemove="moveChartTooltip(event)"></div>
+        <div class="insights-cycle-col" data-idx="${idx}" style="flex:1; display:flex; gap:4px; height:100%; align-items:flex-end; justify-content:center; cursor:pointer">
+          <div class="insights-bar" data-label="Income (${esc(c.label)})" data-val="${c.income}" style="width:12px; height:${hInc}%; background:var(--success); border-radius:4px 4px 0 0"></div>
+          <div class="insights-bar" data-label="Expenses (${esc(c.label)})" data-val="${c.outgoing}" style="width:12px; height:${hOut}%; background:var(--danger); border-radius:4px 4px 0 0"></div>
         </div>
       `;
     }).join('');
     
-    labelsEl.innerHTML = cycles.map(c => `<div style="flex:1; overflow:hidden; text-overflow:ellipsis">${c.label}</div>`).join('');
+    labelsEl.innerHTML = cycles.map(c => `<div style="flex:1; overflow:hidden; text-overflow:ellipsis">${esc(c.label)}</div>`).join('');
+
+    const readoutEl = document.getElementById('insights-selected-readout');
+    const selectInsightsCycle = (idx) => {
+      const c = cycles[idx];
+      if (!c || !readoutEl) return;
+      const net = (Number(c.income) || 0) - (Number(c.outgoing) || 0);
+      readoutEl.innerHTML = `<span><strong>${esc(c.label)}</strong></span><span class="amount" style="display:flex; gap:10px; flex-wrap:wrap"><span style="color:var(--success)">+${fmt(c.income)}</span><span style="color:var(--danger)">-${fmt(c.outgoing)}</span><strong style="color:${net >= 0 ? 'var(--success)' : 'var(--danger)'}">${net >= 0 ? '+' : ''}${fmt(net)}</strong></span>`;
+      readoutEl.classList.add('visible');
+    };
+    chartEl.querySelectorAll('.insights-cycle-col').forEach(col => {
+      col.addEventListener('click', () => {
+        haptic(8);
+        selectInsightsCycle(Number(col.dataset.idx));
+      });
+    });
+    chartEl.querySelectorAll('.insights-bar').forEach(bar => {
+      bar.addEventListener('mouseenter', (e) => showChartTooltip(e, bar.dataset.label, Number(bar.dataset.val) || 0));
+      bar.addEventListener('mousemove', moveChartTooltip);
+      bar.addEventListener('mouseleave', hideChartTooltip);
+    });
+    if (cycles.length > 0) selectInsightsCycle(cycles.length - 1);
   }
   
   // Render Details (Compare Current vs Last)
@@ -2602,14 +2896,12 @@ function renderHistory() {
   let incList = (state.dashboard.incoming || []).map(t => ({ ...t, kind: t.kind || 'incoming' }));
   
   const now = new Date();
+  const cairoToday = getCairoDateParts(now);
   if (state.historyFilter === 'today') {
-    const todayStr = now.toDateString();
-    outList = outList.filter(t => parseDateStr(t.timestamp || t.date).toDateString() === todayStr);
-    incList = incList.filter(t => parseDateStr(t.timestamp || t.date).toDateString() === todayStr);
+    outList = outList.filter(t => getCairoDateParts(parseDateStr(t.timestamp || t.date)).dateStr === cairoToday.dateStr);
+    incList = incList.filter(t => getCairoDateParts(parseDateStr(t.timestamp || t.date)).dateStr === cairoToday.dateStr);
   } else if (state.historyFilter === 'week') {
-    const startOfWeek = new Date(now);
-    startOfWeek.setDate(now.getDate() - now.getDay());
-    startOfWeek.setHours(0, 0, 0, 0);
+    const startOfWeek = getCairoMidnightUtc(cairoToday.year, cairoToday.month, cairoToday.day - new Date(Date.UTC(cairoToday.year, cairoToday.month, cairoToday.day)).getUTCDay());
     outList = outList.filter(t => parseDateStr(t.timestamp || t.date) >= startOfWeek);
     incList = incList.filter(t => parseDateStr(t.timestamp || t.date) >= startOfWeek);
   } else if (state.historyFilter === 'month') {
@@ -2617,13 +2909,13 @@ function renderHistory() {
     if (state.cycle && state.cycle.startDate) {
       cycleStart = new Date(state.cycle.startDate);
     } else {
-      let cm = now.getMonth();
-      let cy = now.getFullYear();
-      if (now.getDate() < 20) {
+      let cm = cairoToday.month;
+      let cy = cairoToday.year;
+      if (cairoToday.day < 20) {
         cm -= 1;
         if (cm < 0) { cm = 11; cy -= 1; }
       }
-      cycleStart = new Date(cy, cm, 20);
+      cycleStart = getCairoMidnightUtc(cy, cm, 20);
     }
     outList = outList.filter(t => t.carried_from_prev || parseDateStr(t.timestamp || t.date) >= cycleStart);
     incList = incList.filter(t => t.carried_from_prev || parseDateStr(t.timestamp || t.date) >= cycleStart);
@@ -2661,19 +2953,20 @@ function renderHistory() {
     
     if (state.historyGroup === 'highest') {
       const sorted = [...list].sort((a,b) => (Number(b.amount) || 0) - (Number(a.amount) || 0));
-      return sorted.map(t => generateTxCardHtml(t, context, true)).join('');
+      return sorted.map(t => generateTxCardHtml(t, context, false)).join('');
     }
     
     const groups = {};
+    const yesterdayDate = new Date(getCairoMidnightUtc(cairoToday.year, cairoToday.month, cairoToday.day).getTime() - 12 * 3600 * 1000);
+    const cairoYesterday = getCairoDateParts(yesterdayDate);
     list.forEach(t => {
       let key = 'Other';
       if (state.historyGroup === 'date') {
         const d = parseDateStr(t.timestamp || t.date);
-        const today = new Date();
-        const yesterday = new Date(); yesterday.setDate(yesterday.getDate()-1);
-        if (d.toDateString() === today.toDateString()) key = 'Today';
-        else if (d.toDateString() === yesterday.toDateString()) key = 'Yesterday';
-        else key = d.toLocaleDateString('en-US', {month:'short', day:'numeric', year:'numeric'});
+        const txCairo = getCairoDateParts(d);
+        if (txCairo.dateStr === cairoToday.dateStr) key = 'Today';
+        else if (txCairo.dateStr === cairoYesterday.dateStr) key = 'Yesterday';
+        else key = d.toLocaleDateString('en-US', { timeZone: 'Africa/Cairo', month:'short', day:'numeric', year:'numeric' });
       } else if (state.historyGroup === 'category') {
         key = t.category || (t.kind === 'incoming' ? 'Income' : 'Uncategorized');
       }
@@ -2704,7 +2997,7 @@ function renderHistory() {
         arr.sort((a,b) => parseDateStr(b.timestamp || b.date) - parseDateStr(a.timestamp || a.date));
       }
       html += `<div style="margin-top:20px; margin-bottom:8px; font-size:12px; font-weight:700; color:var(--text-muted); text-transform:uppercase; letter-spacing:0.5px">${esc(k)}</div>`;
-      html += arr.map(t => generateTxCardHtml(t, context, true)).join('');
+      html += arr.map(t => generateTxCardHtml(t, context, false)).join('');
     }
     return html;
   };
@@ -2713,7 +3006,7 @@ function renderHistory() {
   if (resultsEl) {
     const total = displayList.length;
     let typeLabel = historyType === 'outgoing' ? 'spending' : historyType === 'incoming' ? 'income' : 'transactions';
-    let filterText = state.historyFilter === 'month' ? 'This Month' : state.historyFilter.charAt(0).toUpperCase() + state.historyFilter.slice(1);
+    let filterText = state.historyFilter === 'month' ? 'This Cycle' : state.historyFilter === 'all_time' ? 'All Time' : state.historyFilter.charAt(0).toUpperCase() + state.historyFilter.slice(1);
     let summaryText = `${total} ${typeLabel}`;
     if (historyType === 'all') {
       summaryText += ` (${outList.length} spending, ${incList.length} income)`;
@@ -2737,55 +3030,39 @@ function renderHistory() {
 
   const loadMoreEl = document.getElementById('history-load-more');
   if (loadMoreEl) {
-    loadMoreEl.style.display = 'none';
+    const hasMore = !!(state.dashboard.history && state.dashboard.history.hasMore);
+    loadMoreEl.style.display = hasMore ? 'block' : 'none';
+    loadMoreEl.textContent = hasMore ? 'Load more history' : '';
   }
-  
-  document.querySelectorAll('.carry-checkbox').forEach(cb => {
-    const row = String(cb.dataset.row);
-    const kind = cb.dataset.kind;
-    const isCurrentlyCarried = (state.carryItems && state.carryItems.some(i => String(i.row) === row && i.kind === kind)) ||
-      (state.dashboard && [...(state.dashboard.outgoing || []), ...(state.dashboard.incoming || [])].some(i => String(i.row) === row && i.is_carried_forward));
-    if (isCurrentlyCarried) {
-      cb.checked = true;
-    }
-    cb.addEventListener('change', async (e) => {
-      const willCarry = e.target.checked;
-      if (willCarry) {
-        if (!state.carryItems.some(i => String(i.row) === row)) state.carryItems.push({row, kind});
-      } else {
-        state.carryItems = state.carryItems.filter(i => !(String(i.row) === row && i.kind === kind));
-      }
-      sessionStorage.setItem('carryItems', JSON.stringify(state.carryItems));
-      state.cycleCache = {};
-      renderAll();
-
-      try {
-        await server('toggleCarryForward', [row, willCarry]);
-        state.cycleCache = {};
-        loadData(true);
-        toast(willCarry ? '📌 Deferred to next cycle' : 'Kept in cycle', 'info');
-      } catch(err) {
-        console.error('Carry checkbox error:', err);
-        toast('Failed to save carry-forward status', 'error');
-      }
-    });
-  });
 
   populateCategoryDropdowns();
   enhanceTransactionCards();
 }
 
+let historySearchDebounce = null;
 document.getElementById('history-search').addEventListener('input', (e) => {
   state.historySearch = e.target.value;
   renderHistory();
+  if (state.dashboard?.history?.hasMore || state.historyFilter === 'all_time') {
+    if (historySearchDebounce) clearTimeout(historySearchDebounce);
+    historySearchDebounce = setTimeout(() => {
+      resetHistoryPagination();
+      loadData(true);
+    }, 300);
+  }
 });
 
 document.querySelectorAll('#history-filters .pill').forEach(pill => {
   pill.addEventListener('click', (e) => {
+    const prevFilter = state.historyFilter;
     document.querySelectorAll('#history-filters .pill').forEach(p => p.classList.remove('active'));
     e.currentTarget.classList.add('active');
     state.historyFilter = e.currentTarget.dataset.filter;
     renderHistory();
+    if (state.historyFilter === 'all_time' || prevFilter === 'all_time') {
+      resetHistoryPagination();
+      loadData(true);
+    }
   });
 });
 
@@ -2836,13 +3113,23 @@ function renderSettings() {
           <input type="text" id="edit-cat-name-${c.row}" value="${esc(c.name)}" placeholder="Category Name">
           <input type="text" inputmode="decimal" id="edit-cat-plan-${c.row}" value="${c.planned}" placeholder="Planned Budget">
           <div class="flex-gap" style="margin-top:12px">
-            <button class="primary" style="flex:1" onclick="saveCategoryEdit(${rowQ}, '${nameQ}')">\ud83d\udcbe Save</button>
-            <button class="danger" onclick="deleteCategory('${nameQ}')">\ud83d\uddd1\ufe0f</button>
+            <button class="alt" onclick="moveCategory(${idx}, -1)" ${idx === 0 ? 'disabled style="opacity:0.4"' : ''} title="Move Up">▲</button>
+            <button class="alt" onclick="moveCategory(${idx}, 1)" ${idx === list.length - 1 ? 'disabled style="opacity:0.4"' : ''} title="Move Down">▼</button>
+            <button class="primary" style="flex:1" onclick="saveCategoryEdit(${rowQ}, '${nameQ}')">💾 Save</button>
+            <button class="danger" onclick="deleteCategory('${nameQ}')">🗑️</button>
           </div>
         </div>
       </div>
     `;
   }).join('');
+}
+
+function moveCategory(idx, delta) {
+  if (!state.budget || !Array.isArray(state.budget.categories)) return;
+  const targetIdx = idx + delta;
+  if (targetIdx < 0 || targetIdx >= state.budget.categories.length) return;
+  haptic(10);
+  reorderCategoriesAfterDrop(idx, targetIdx);
 }
 
 // Drag-and-drop reorder (desktop)
@@ -2944,6 +3231,27 @@ function getCategoryEmoji(catName) {
   return '💸';
 }
 
+function getQuickCategorySuggestions() {
+  const budgetCats = (state.budget && Array.isArray(state.budget.categories)) ? state.budget.categories : [];
+  return budgetCats
+    .filter(c => c.name && c.name.toLowerCase() !== 'uncategorized' && !c.name.toLowerCase().includes('debt'))
+    .sort((a, b) => (Number(b.planned) || 0) - (Number(a.planned) || 0))
+    .slice(0, 4)
+    .map(c => c.name);
+}
+
+async function quickAssignCategory(e, row, catName) {
+  e.stopPropagation();
+  if (!row || !catName) return;
+  haptic(12);
+  try {
+    toast(`Categorizing as ${catName}...`, 'info');
+    await server('saveCategory', [row, catName]);
+    toast(`Saved to ${catName}`, 'success');
+    loadData(true);
+  } catch (err) {}
+}
+
 function generateTxCardHtml(t, context, showCheckbox = false) {
   const isRev = (t.note||'').includes('REVERSED');
   const isSplit = (t.note||'').startsWith('Split');
@@ -2960,6 +3268,12 @@ function generateTxCardHtml(t, context, showCheckbox = false) {
   const rowQ = `'${t.row}'`; // quote the UUID for onclick handlers
   
   const emoji = getCategoryEmoji(catChip);
+  const needsQuickCats = context === 'home' && t.kind === 'outgoing' && (!t.category || t.category === 'Uncategorized') && !t.is_carried_forward;
+  const quickCats = needsQuickCats ? getQuickCategorySuggestions() : [];
+  const quickCatsHtml = quickCats.length > 0
+    ? `<div class="quick-cats-row" onclick="event.stopPropagation()">${quickCats.map(c => `<button type="button" class="quick-cat-chip" data-row="${esc(t.row)}" data-cat="${esc(c)}" onclick="quickAssignCategory(event, this.dataset.row, this.dataset.cat)">${getCategoryEmoji(c)} ${esc(c)}</button>`).join('')}</div>`
+    : '';
+
   const expandHtml = t.kind === 'outgoing' ? `
     <div id="expand-${cid}" class="expandable-content" onclick="event.stopPropagation()">
       <select id="sel-${cid}" class="cat-select" data-val="${esc(t.category||'')}">
@@ -3025,6 +3339,7 @@ function generateTxCardHtml(t, context, showCheckbox = false) {
           <div>${pinHtml}</div>
         </div>
       </div>
+      ${quickCatsHtml}
       <div>
         ${expandHtml}
       </div>
@@ -3034,6 +3349,7 @@ function generateTxCardHtml(t, context, showCheckbox = false) {
 
 function promptCarryPin(e, row, kind, source, amount, isCarriedIn = false, txTimestamp = null) {
   e.stopPropagation();
+  haptic(10);
   let willCarry;
   if (isCarriedIn) {
     willCarry = false;
@@ -3043,15 +3359,16 @@ function promptCarryPin(e, row, kind, source, amount, isCarriedIn = false, txTim
     willCarry = !isCurrentlyCarried;
   }
 
-  // Determine if this transaction belongs to a cycle prior to the active current cycle
-  const now = new Date();
-  let cm = now.getMonth();
-  let cy = now.getFullYear();
-  if (now.getDate() < 20) {
+  // Determine if this transaction belongs to a cycle prior to the active current cycle (Cairo time)
+  const cairoNow = getCairoDateParts(new Date());
+  let cm = cairoNow.month;
+  let cy = cairoNow.year;
+  if (cairoNow.day < 20) {
     cm -= 1;
     if (cm < 0) { cm = 11; cy -= 1; }
   }
-  const currentCycleStart = new Date(cy, cm, 20);
+  const currentCycleStart = getCairoMidnightUtc(cy, cm, 20);
+  const currentCycleStartLabel = new Date(Date.UTC(cy, cm, 20, 12, 0, 0)).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
   const txDate = txTimestamp ? parseDateStr(txTimestamp) : null;
   const isFromPastCycle = txDate && txDate < currentCycleStart;
 
@@ -3077,7 +3394,7 @@ function promptCarryPin(e, row, kind, source, amount, isCarriedIn = false, txTim
     if (iconEl) iconEl.textContent = willCarry ? '📥' : '↩️';
     if (titleEl) titleEl.textContent = willCarry ? 'Forward into Current Cycle?' : 'Leave in Previous Cycle?';
     if (descEl) descEl.textContent = willCarry 
-      ? 'This transaction occurred before the current cycle began (before Aug 20). Pinning it will forward it into the current cycle so its amount is counted in this cycle\'s income and balance.' 
+      ? `This transaction occurred before the current cycle began (before ${currentCycleStartLabel}). Pinning it will forward it into the current cycle so its amount is counted in this cycle's balance.` 
       : 'This will leave this transaction in the previous cycle.';
     if (btnEl) {
       btnEl.textContent = willCarry ? '📥 Forward into Current Cycle' : 'Leave in Previous Cycle';
@@ -3229,13 +3546,21 @@ async function saveTransaction(row, cid) {
   // If changing away from Debt (e.g. Uncategorized or another category)
   if (wasDebt && !isNowDebt && tx && tx.amount > 0) {
     let reduceAmt = 0;
-    if (confirm(`This transaction was in Debt. Would you like to shrink Planned Debt back by ${fmt(tx.amount)}?`)) {
+    const shrink = await askConfirm({
+      icon: '💳',
+      title: 'Reduce Planned Debt?',
+      message: `This transaction was in Debt. Would you like to shrink Planned Debt back by ${fmt(tx.amount)}?`,
+      confirmText: 'Yes, Shrink Debt',
+      danger: false
+    });
+    if (shrink) {
       reduceAmt = tx.amount;
     }
     try {
       toast('Saving...', 'info');
       await server('saveCategory', [row, cat, reduceAmt]);
       await server('saveNote', [row, note]);
+      haptic(12);
       toast('Saved!' + (reduceAmt > 0 ? ` Planned Debt reduced by ${fmt(reduceAmt)}` : ''), 'success');
       loadData();
     } catch(e) {}
@@ -3246,16 +3571,25 @@ async function saveTransaction(row, cid) {
     toast('Saving...', 'info');
     await server('saveCategory', [row, cat]);
     await server('saveNote', [row, note]);
+    haptic(12);
     toast('Saved!', 'success');
     loadData();
   } catch(e) {}
 }
 
 async function undoTransaction(row) {
-  if(!confirm('Undo this transaction?')) return;
+  const confirmed = await askConfirm({
+    icon: '🗑️',
+    title: 'Delete Transaction?',
+    message: 'This will permanently remove this transaction from your ledger.',
+    confirmText: 'Delete',
+    danger: true
+  });
+  if (!confirmed) return;
   try {
     toast('Undoing...', 'info');
     await server('undoTransaction', [row]);
+    haptic(14);
     toast('Undone', 'success');
     loadData();
   } catch(e) {}
@@ -3356,6 +3690,8 @@ function openManualEntryModal() {
   document.getElementById('manual-amount').value = '';
   document.getElementById('manual-merchant').value = '';
   document.getElementById('manual-note').value = '';
+  const dateEl = document.getElementById('manual-date');
+  if (dateEl) dateEl.value = getCairoDateParts(new Date()).dateStr;
   const catEl = document.getElementById('manual-category');
   if (catEl) catEl.value = '';
   const debtGroup = document.getElementById('debt-action-group');
@@ -3388,9 +3724,16 @@ async function submitManualEntry() {
   const amt = parseFloat(document.getElementById('manual-amount').value);
   const src = document.getElementById('manual-merchant').value;
   const note = document.getElementById('manual-note').value;
+  const dateVal = document.getElementById('manual-date') ? document.getElementById('manual-date').value : '';
   const isCarried = document.getElementById('manual-carry') ? document.getElementById('manual-carry').checked : false;
   
   if (isNaN(amt) || amt <= 0 || !src) return toast('Valid amount and source required', 'error');
+  const todayCairoStr = getCairoDateParts(new Date()).dateStr;
+  let txDateIso = new Date().toISOString();
+  if (dateVal && dateVal !== todayCairoStr && /^\d{4}-\d{2}-\d{2}$/.test(dateVal)) {
+    const [yy, mm, dd] = dateVal.split('-').map(Number);
+    txDateIso = new Date(Date.UTC(yy, mm - 1, dd, 12, 0, 0)).toISOString();
+  }
   const submitButton = document.getElementById('btn-save-transaction');
   if (!submitButton || submitButton.disabled) return;
   submitButton.disabled = true;
@@ -3411,13 +3754,14 @@ async function submitManualEntry() {
         await server('updateCategoryBudget', [catName, newPlanned]);
         toast(`Debt planned liability increased by ${fmt(amt)} (Total: ${fmt(newPlanned)})`, 'success');
       } else {
-        await server('addManualExpense', [amt, cat, note, src, isCarried]);
+        await server('addManualExpense', [amt, cat, note, src, isCarried, txDateIso]);
         toast('Added successfully' + (isCarried ? ' (marked for next cycle)' : ''), 'success');
       }
     } else {
-      await server('addManualIncome', [amt, src, note, '', isCarried]);
+      await server('addManualIncome', [amt, src, note, '', isCarried, txDateIso]);
       toast('Added income successfully', 'success');
     }
+    haptic(14);
     closeModalForce('modal-manual');
     loadData();
   } catch(e) {}
@@ -3434,14 +3778,14 @@ function openSplitModal(row, totalAmount) {
   
   const container = document.getElementById('split-parts-container');
   container.innerHTML = '';
-  addSplitPart();
-  addSplitPart();
+  addSplitPart('', false);
+  addSplitPart('', true);
   
   updateSplitTotal();
   openModal('modal-split');
 }
 
-function addSplitPart(defaultAmount = '') {
+function addSplitPart(defaultAmount = '', isAutoFill = false) {
   const container = document.getElementById('split-parts-container');
   if (container.children.length >= 5) return toast('Max 5 parts', 'error');
   
@@ -3452,15 +3796,43 @@ function addSplitPart(defaultAmount = '') {
   const options = '<option value="">Uncategorized</option>' + cats.map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join('');
   
   div.innerHTML = `
-    <input type="text" inputmode="decimal" class="split-amt" placeholder="0.00" value="${defaultAmount}" oninput="updateSplitTotal()">
+    <input type="text" inputmode="decimal" class="split-amt" placeholder="0.00" value="${defaultAmount}" ${isAutoFill ? 'data-auto="true"' : ''}>
     <select class="split-cat">${options}</select>
     <button class="remove-btn" onclick="this.parentElement.remove(); updateSplitTotal()">✕</button>
   `;
+  const amtInput = div.querySelector('.split-amt');
+  amtInput.addEventListener('input', (e) => {
+    e.target.dataset.auto = 'false';
+    updateSplitTotal(e.target);
+  });
   container.appendChild(div);
 }
 
-function updateSplitTotal() {
-  const inputs = document.querySelectorAll('.split-amt');
+function splitFiftyFifty() {
+  const container = document.getElementById('split-parts-container');
+  if (!container) return;
+  while (container.children.length > 2) container.lastElementChild.remove();
+  while (container.children.length < 2) addSplitPart();
+  const totalCents = Math.round((Number(state.splitOriginal) || 0) * 100);
+  const firstHalf = Math.floor(totalCents / 2) / 100;
+  const secondHalf = (totalCents - Math.floor(totalCents / 2)) / 100;
+  const inputs = container.querySelectorAll('.split-amt');
+  if (inputs[0]) { inputs[0].value = firstHalf.toFixed(2); inputs[0].dataset.auto = 'false'; }
+  if (inputs[1]) { inputs[1].value = secondHalf.toFixed(2); inputs[1].dataset.auto = 'false'; }
+  haptic(10);
+  updateSplitTotal();
+}
+
+function updateSplitTotal(editedInput = null) {
+  const inputs = [...document.querySelectorAll('.split-amt')];
+  if (editedInput && inputs.length === 2) {
+    const other = inputs.find(inp => inp !== editedInput);
+    if (other && other.dataset.auto === 'true') {
+      const val = parseFloat(editedInput.value) || 0;
+      const rem = Math.round((state.splitOriginal - val) * 100) / 100;
+      other.value = rem > 0 ? rem.toFixed(2) : '';
+    }
+  }
   let sum = 0;
   inputs.forEach(inp => sum += (parseFloat(inp.value) || 0));
   
@@ -3626,9 +3998,17 @@ async function saveCategoryEdit(row, oldName) {
 }
 
 async function deleteCategory(name) {
-  if(!confirm(`Delete category "${name}"?`)) return;
+  const confirmed = await askConfirm({
+    icon: '🗂️',
+    title: `Delete "${name}"?`,
+    message: 'Transactions in this category will become Uncategorized.',
+    confirmText: 'Delete Category',
+    danger: true
+  });
+  if (!confirmed) return;
   try {
     await server('deleteExpenseCategory', [name], null, 'Deleting...');
+    haptic(14);
     toast('Deleted', 'success');
     loadData();
   } catch(e) {}
@@ -3636,20 +4016,24 @@ async function deleteCategory(name) {
 
 // --- 8. CYCLE MANAGEMENT ---
 async function confirmCloseCycle() {
-  if (!confirm('Are you sure you want to close this cycle? This will carry marked items and set next cycle debt budget.')) return;
+  const confirmed = await askConfirm({
+    icon: '🔒',
+    title: 'Close Cycle & Rollover Debt?',
+    message: 'This will apply marked carry-forward items and set next cycle debt target.',
+    confirmText: 'Close Cycle',
+    danger: true
+  });
+  if (!confirmed) return;
   try {
     const nextDebt = state.dashboard && state.dashboard.debtSummary ? state.dashboard.debtSummary.nextCycleDebtTarget : undefined;
     const res = await server('closeBudgetPeriodAndStartFresh', [state.carryItems, nextDebt], null, 'Closing cycle, please wait...');
     state.carryItems = [];
     sessionStorage.setItem('carryItems', '[]');
+    haptic(16);
     toast('Cycle closed! Next debt budget set: ' + (nextDebt ? fmt(nextDebt) : 'EGP 0.00'), 'success');
     if (res.backupUrl) console.log("Backup at: ", res.backupUrl);
     loadData();
   } catch(e) {}
-}
-
-function carrySelected() {
-  toast(`${state.carryItems.length} items marked for carry forward`, 'success');
 }
 
 // --- 9. PUSH NOTIFICATIONS ---
@@ -3733,9 +4117,8 @@ async function initPushNotifications() {
 }
 
 function updatePushUI(status) {
-  const badge = document.getElementById('push-status-badge');
-  const btnToggle = document.getElementById('btn-toggle-push');
-  const btnTest = document.getElementById('btn-test-push');
+  const badge = document.getElementById('hub-push-status-badge');
+  const btnToggle = document.getElementById('hub-btn-push');
   if (!badge || !btnToggle) return;
 
   if (status === 'native_active' || window.AndroidApp) {
@@ -3744,34 +4127,18 @@ function updatePushUI(status) {
     btnToggle.textContent = 'Native App Notifications Active';
     btnToggle.className = 'alt';
     btnToggle.disabled = true;
-    if (btnTest) {
-      btnTest.style.display = 'inline-flex';
-      btnTest.onclick = () => {
-        if (typeof window.AndroidApp.sendNativeTestNotification === 'function') {
-          window.AndroidApp.sendNativeTestNotification();
-        } else if (typeof window.AndroidApp.vibrate === 'function') {
-          window.AndroidApp.vibrate(60);
-          toast('🔔 Native notification engine is active on this device', 'success');
-        }
-      };
-    }
   } else if (status === 'subscribed') {
     badge.textContent = 'Active ✓';
     badge.className = 'badge green';
     btnToggle.textContent = 'Disable Notifications';
     btnToggle.className = 'alt';
     btnToggle.disabled = false;
-    if (btnTest) {
-      btnTest.style.display = 'inline-flex';
-      btnTest.onclick = sendTestPush;
-    }
   } else if (status === 'unsubscribed') {
     badge.textContent = 'Disabled';
     badge.className = 'badge';
     btnToggle.textContent = 'Enable Notifications';
     btnToggle.className = 'primary';
     btnToggle.disabled = false;
-    if (btnTest) btnTest.style.display = 'none';
   } else if (status === 'unsupported') {
     badge.textContent = 'Web Push Unsupported';
     badge.className = 'badge red';
@@ -3890,20 +4257,13 @@ function urlBase64ToUint8Array(base64String) {
 
 // --- 10. BIOMETRIC SECURITY & OFFLINE SYNC (ANDROID APP) ---
 function initBiometricUI() {
-  if (window.AndroidApp) {
-    const offlinePanel = document.getElementById('offline-sync-panel');
-    if (offlinePanel) offlinePanel.style.display = 'block';
-
-    if (typeof window.AndroidApp.isBiometricSupported === 'function') {
-      try {
-        if (window.AndroidApp.isBiometricSupported()) {
-          const panel = document.getElementById('biometric-panel');
-          if (panel) panel.style.display = 'block';
-          updateBiometricUI();
-        }
-      } catch (e) {
-        console.warn('Biometric check notice:', e);
+  if (window.AndroidApp && typeof window.AndroidApp.isBiometricSupported === 'function') {
+    try {
+      if (window.AndroidApp.isBiometricSupported()) {
+        updateBiometricUI();
       }
+    } catch (e) {
+      console.warn('Biometric check notice:', e);
     }
   }
 }
@@ -3990,7 +4350,17 @@ function setAppTheme(theme, showToast = true) {
     metaThemeColor.setAttribute('content', theme === 'light' ? '#f8fafc' : '#07090e');
   }
 
-  if (showToast) toast(`🎨 Switched to ${theme} theme`, 'info');
+  // Sync native Android status & navigation bar contrast
+  try {
+    if (window.AndroidApp && typeof window.AndroidApp.setLightStatusBar === 'function') {
+      window.AndroidApp.setLightStatusBar(theme === 'light');
+    }
+  } catch (e) {}
+
+  if (showToast) {
+    haptic(8);
+    toast(`🎨 Switched to ${theme} theme`, 'info');
+  }
 }
 
 function toggleThemeMode() {
@@ -4203,7 +4573,14 @@ async function toggleSmsRule(ruleId) {
   } catch (error) { rule.isActive = !rule.isActive; toast(error.message, 'error'); }
 }
 async function deleteCustomSmsRule(ruleId) {
-  if (!confirm('Delete this sender rule?')) return;
+  const confirmed = await askConfirm({
+    icon: '📱',
+    title: 'Delete Sender Rule?',
+    message: 'Remove this custom SMS sender rule from your account?',
+    confirmText: 'Delete Rule',
+    danger: true
+  });
+  if (!confirmed) return;
   try {
     const response = await fetch('/api/action', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'deleteSmsRule', args: [ruleId] }) });
     const result = await response.json().catch(() => ({})); if (!response.ok || result.error) throw new Error(result.error || 'Could not delete sender rule');
@@ -4258,10 +4635,37 @@ window.onBiometricSuccess = async function() {
   }
 };
 
+// Android hardware back handler: closes open modals, expanded cards, or navigates back to Home
+window.onAndroidBackPressed = function() {
+  const openModalEl = activeModalId ? document.getElementById(activeModalId) : document.querySelector('.modal-backdrop.open');
+  if (openModalEl) {
+    if (openModalEl.id === 'modal-confirm') {
+      resolveGenericConfirm(false);
+    } else {
+      closeModalForce(openModalEl.id);
+    }
+    return true;
+  }
+  if (state.expandedCardId) {
+    const exp = document.getElementById(`expand-${state.expandedCardId}`);
+    if (exp && exp.classList.contains('open')) {
+      exp.classList.remove('open');
+      state.expandedCardId = null;
+      return true;
+    }
+  }
+  const activePage = document.querySelector('.page.active')?.id;
+  if (activePage && activePage !== 'page-home') {
+    switchTab('page-home');
+    return true;
+  }
+  return false;
+};
+
 // Auto-refresh when returning to app / focusing window
 window.onAppResume = function() {
   if (state.user && !state.isLoading) {
-    loadData(true);
+    loadData(true, { isPoll: true });
   }
 };
 
@@ -4498,7 +4902,14 @@ function loadBackupFileFromDisk(event) {
 }
 
 async function cleanDuplicateTransactionsFromUI() {
-  if (!confirm('Scan and delete duplicate transactions (same amount and kind within 24 hours)?')) return;
+  const confirmed = await askConfirm({
+    icon: '🧹',
+    title: 'Clean Duplicate Transactions?',
+    message: 'Scan and delete duplicate transactions (same amount and kind within 24 hours)?',
+    confirmText: 'Clean Duplicates',
+    danger: true
+  });
+  if (!confirmed) return;
   try {
     toast('Cleaning duplicate transactions...', 'info');
     const res = await server('cleanDuplicates');
