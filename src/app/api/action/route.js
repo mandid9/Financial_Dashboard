@@ -327,14 +327,17 @@ export async function POST(req) {
       case 'cleanDuplicates': {
         const { data: allTxs } = await supabase
           .from('transactions')
-          .select('id, amount, kind, transaction_date')
+          .select('id, amount, kind, note, transaction_date')
           .eq('user_id', userId)
           .order('transaction_date', { ascending: true });
 
+        const isSplitTx = (row) => /^split\s*\|/i.test(String(row?.note || '').trim());
         const toDelete = [];
         const lastSeen = new Map();
         const duplicateWindow = 24 * 3600 * 1000;
         for (const tx of allTxs || []) {
+          // Never delete intentional split parts (e.g. 50/50 equal splits).
+          if (isSplitTx(tx)) continue;
           const key = `${tx.kind}:${Math.round(Number(tx.amount) * 100)}`;
           const timestamp = new Date(tx.transaction_date).getTime();
           const previousTimestamp = lastSeen.get(key);

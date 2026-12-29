@@ -228,7 +228,7 @@ export async function POST(req) {
           try {
             const { data: collisions } = await supabase
               .from('transactions')
-              .select('id, created_at')
+              .select('id, note, created_at')
               .eq('user_id', userId)
               .eq('kind', 'incoming')
               .eq('amount', Number(directAmount))
@@ -236,8 +236,9 @@ export async function POST(req) {
               .eq('transaction_date', txDate)
               .order('created_at', { ascending: true });
 
-            if (collisions && collisions.length > 1) {
-              const duplicateIds = collisions.slice(1).map(c => c.id);
+            const nonSplitCollisions = (collisions || []).filter(c => !/^split\s*\|/i.test(String(c?.note || '').trim()));
+            if (nonSplitCollisions.length > 1) {
+              const duplicateIds = nonSplitCollisions.slice(1).map(c => c.id);
               await supabase.from('transactions').delete().in('id', duplicateIds).eq('user_id', userId);
               console.warn(`[Webhook] Auto-healed incoming collision: removed duplicate IDs ${duplicateIds.join(', ')}`);
             }
@@ -637,7 +638,7 @@ async function insertOutgoing(amount, sourceOrMerchant, note, time, userId, cate
   try {
     let collisionQuery = supabase
       .from('transactions')
-      .select('id, created_at')
+      .select('id, note, created_at')
       .eq('kind', 'outgoing')
       .eq('amount', Number(amount))
       .eq('source_or_merchant', sourceOrMerchant)
@@ -647,8 +648,9 @@ async function insertOutgoing(amount, sourceOrMerchant, note, time, userId, cate
     if (userId) collisionQuery = collisionQuery.eq('user_id', userId);
     const { data: collisions } = await collisionQuery;
 
-    if (collisions && collisions.length > 1) {
-      const duplicateIds = collisions.slice(1).map(c => c.id);
+    const nonSplitCollisions = (collisions || []).filter(c => !/^split\s*\|/i.test(String(c?.note || '').trim()));
+    if (nonSplitCollisions.length > 1) {
+      const duplicateIds = nonSplitCollisions.slice(1).map(c => c.id);
       let purgeQuery = supabase.from('transactions').delete().in('id', duplicateIds);
       if (userId) purgeQuery = purgeQuery.eq('user_id', userId);
       await purgeQuery;

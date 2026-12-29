@@ -159,11 +159,13 @@ export async function GET(req) {
     // Auto-heal companion duplicate transactions within a 3-minute window (e.g. carrier receipt + bank card SMS)
     if (allTransactions && allTransactions.length > 0) {
       const genericMerchants = ['wallet payment', 'bank card', 'bank transaction', 'mobile wallet', 'bank notification', 'pos purchase', 'purchase'];
+      const isSplitTx = (row) => /^split\s*\|/i.test(String(row?.note || '').trim());
       const duplicateIdsToDelete = [];
       const keptTransactions = [];
 
       for (const tx of allTransactions) {
-        if (tx.kind !== 'outgoing' || duplicateIdsToDelete.includes(tx.id)) {
+        // Never auto-delete intentional split transactions (e.g. equal 50/50 splits share merchant, timestamp & amount).
+        if (tx.kind !== 'outgoing' || isSplitTx(tx) || duplicateIdsToDelete.includes(tx.id)) {
           if (!duplicateIdsToDelete.includes(tx.id)) keptTransactions.push(tx);
           continue;
         }
@@ -174,7 +176,7 @@ export async function GET(req) {
 
         let isDuplicate = false;
         for (const kept of keptTransactions) {
-          if (kept.kind !== 'outgoing') continue;
+          if (kept.kind !== 'outgoing' || isSplitTx(kept)) continue;
           if (Math.abs(Number(kept.amount) - Number(tx.amount)) > 0.001) continue;
 
           const keptTime = new Date(kept.transaction_date).getTime();

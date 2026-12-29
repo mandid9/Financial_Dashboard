@@ -3921,6 +3921,8 @@ async function submitSplit() {
   });
   
   if (debtAmt > 0) {
+    submitButton.disabled = false;
+    submitButton.textContent = 'Confirm Split';
     closeModalForce('modal-split');
     promptDebtChoice(debtAmt, async (choice) => {
       try {
